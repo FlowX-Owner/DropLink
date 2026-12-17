@@ -134,6 +134,36 @@
     /* Host (shown code) mode                                                  */
     /* ---------------------------------------------------------------------- */
 
+    // Pairing code is a short-lived locator, not authentication.
+    var CODE_LIFETIME_MS = 60000;
+    var codeExpiresAt = 0;
+    var codeExpiryTicker = null;
+    function codeExpired() { return !codeExpiresAt || Date.now() >= codeExpiresAt; }
+    function updateCodeExpiry() {
+        var label = document.getElementById('code-expiry');
+        if (!label || !state.hostMode) return;
+        var left = Math.max(0, Math.ceil((codeExpiresAt - Date.now()) / 1000));
+        if (left) { label.textContent = 'Code refreshes in ' + left + 's'; return; }
+        if (state.conn && state.conn.open) {
+            label.textContent = 'Code expired. Your current connection remains active.';
+            return;
+        }
+        if (currentPanel() !== panelSender) { label.textContent = 'Code expired'; return; }
+        if (state.conn && !state.conn.open) cancelPendingAttempt();
+        initHost(false);
+    }
+    function startCodeExpiry() {
+        if (codeExpiryTicker) clearInterval(codeExpiryTicker);
+        codeExpiresAt = Date.now() + CODE_LIFETIME_MS;
+        updateCodeExpiry();
+        codeExpiryTicker = setInterval(updateCodeExpiry, 1000);
+    }
+    function revokePairingCode() {
+        if (state.conn && state.conn.open) { showToast('Disconnect to create a new code'); return; }
+        if (state.conn) cancelPendingAttempt();
+        initHost(false);
+    }
+
     function initHost(keepCode) {
         if (state.conn && state.conn.open) {
             showPanel(panelConnected);
@@ -141,7 +171,12 @@
             return;
         }
         state.hostMode = true;
-        if (!keepCode || !state.myCode) state.myCode = generateCode();
+        if (!keepCode || !state.myCode || codeExpired()) {
+            var oldCode = state.myCode;
+            do { state.myCode = generateCode(); } while (state.myCode === oldCode);
+            state.hostEverOpened = false;
+            startCodeExpiry();
+        }
         displayCode.textContent = state.myCode;
         setStatus('Registering pairing code...', 'waiting');
         showPanel(panelSender);
@@ -150,6 +185,7 @@
         createPeer(CFG.PEER_PREFIX + state.myCode);
 
         state.peer.on('connection', function (conn) {
+            if (codeExpired()) { try { conn.close(); } catch (_) {} return; }
             // If we are already talking to someone, reject the duplicate instead
             // of closing the WORKING connection (a joiner that retries opens a
             // second connection — killing the first was making both sides flap).
@@ -432,6 +468,12 @@
 
         conn.on('open', function () {
             if (settled) return;
+            if (state.hostMode && codeExpired()) {
+                settled = true; clearConnectionTimers();
+                if (state.conn === conn) state.conn = null;
+                try { conn.close(); } catch (_) {}
+                initHost(false); return;
+            }
             settled = true;
             clearConnectionTimers();
             state.retries = 0;
@@ -485,7 +527,8 @@
             setStatus('Peer disconnected', 'error');
             btnConnect.disabled = false;
             clearPreview();
-            showPanel(state.hostMode ? panelSender : panelJoin);
+            if (state.hostMode) initHost(false);
+            else showPanel(panelJoin);
         });
 
         conn.on('error', function (err) {
