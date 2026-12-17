@@ -886,3 +886,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .disk-prompt-title { font-weight:700; margin-bottom:8px; }
 .disk-prompt-text,.disk-prompt-note { color:#bcbcbc; font-size:.78rem; line-height:1.5; }
 .disk-prompt-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+/* Consent prompt */
+.file-offer-overlay { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.78); }
+.file-offer-card { width:100%; max-width:420px; background:#1a1a1a; color:#f2f2f2; border:1px solid #3a3a3a; border-radius:18px; padding:25px; box-shadow:0 24px 80px #0009; }
+.file-offer-label { color:#d4ff00; font-size:.67rem; font-weight:700; letter-spacing:.14em; }
+.file-offer-card h2 { font-size:1.45rem; letter-spacing:-.03em; margin:10px 0; }
+.file-offer-card p { color:#aaa; font-size:.85rem; line-height:1.5; }
+.file-offer-name { color:#f2f2f2; font-weight:650; overflow-wrap:anywhere; margin:18px 0 5px; }
+.file-offer-size { color:#aaa; font-size:.8rem; }.file-offer-actions { display:flex; gap:10px; margin-top:23px; }
+.file-offer-actions button { width:50%; min-height:46px; }.file-offer-actions .btn-primary { color:#0f0f0f; }
