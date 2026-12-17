@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F0F">
+    <meta name="droplink-version" content="2.3.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236366f1'/%3E%3Cpath d='M12 5v9m0 0l-3.5-3.5M12 14l3.5-3.5M5 17.5v.5a1 1 0 001 1h12a1 1 0 001-1v-.5' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="DropLink — Instant Peer-to-Peer File Transfer">
+    <meta property="og:description" content="Send files device-to-device over WebRTC. Direct device-to-device file sharing.">
+    <meta name="twitter:card" content="summary">
+    <meta name="description" content="DropLink — instant peer-to-peer file transfer. Files go straight between devices over WebRTC. No uploads, no server storage.">
+    <title>DropLink — Instant Peer-to-Peer File Transfer</title>
+    <!-- PeerJS for WebRTC P2P DataChannels -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
+    <!-- QRCode.js for client-side QR generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- QR decoder is loaded only for the optional in-app scanner. -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Brand Header -->
+        <header class="header">
+            <div class="logo-wrap">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10m0 0l-4-4m4 4l4-4M3 15v3a3 3 0 003 3h12a3 3 0 003-3v-3"/></svg>
+                </div>
+                <h1 class="logo-title">DropLink</h1>
+            </div>
+            <div class="hero-copy"><p class="hero-eyebrow"><span></span> SIMPLE FILE SHARING</p><h2>Files, straight<br>to each other<span class="hero-period">.</span></h2><p class="tagline">A little less uploading. A lot more sharing. Connect your devices and send files directly.</p><div class="hero-steps"><div><span>01</span> Connect your devices</div><div><span>02</span> Choose your files</div><div><span>03</span> Send them across</div></div></div>
+            <div class="privacy-pill">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Peer-to-peer transfer · No file uploads
+            </div>
+        </header>
+
+        <main class="workspace" aria-label="File sharing workspace">
+        <div class="workspace-heading"><div><span class="workspace-kicker">YOUR WORKSPACE</span><h2>Connect a device</h2></div><span class="workspace-index">01 / 03</span></div>
+        <!-- Status Indicator -->
+        <div id="status-badge" class="status-badge" role="status" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="status-text">Initializing peer network...</span>
+        </div>
+
+        <!-- Global Error Alert -->
+        <div id="error-banner" class="error-card hidden" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div style="flex: 1; min-width: 0;">
+                <div id="error-text">An unexpected error occurred.</div>
+                <button id="btn-retry-conn" class="btn-sm hidden" type="button"
+                        style="margin-top: 10px; background: #fff; border-color: #fecaca; color: #b91c1c; font-weight: 700;">
+                    Retry connection
+                </button>
+            </div>
+        </div>
+
+        <!-- Same-network / mDNS hint -->
+        <div id="local-hint" class="local-hint hidden" role="status">
+            <div class="local-hint-title">📶 Having trouble on a hotspot or Wi-Fi?</div>
+            <p id="local-hint-text">
+                If both devices are on the same hotspot or Wi-Fi, the button below may help.
+                It asks for microphone or camera permission only when you click it. The app
+                immediately stops the stream and does not record audio or video. You may need to retry the connection.
+            </p>
+            <button id="btn-fix-local" class="btn-sm" type="button">Enable direct local link</button>
+        </div>
+
+        <!-- PANEL 1: SENDER CODE & QR (DEFAULT VIEW) -->
+        <section id="panel-sender" class="panel">
+            <div class="code-box">
+                <div class="code-label">Pairing Code</div>
+                <div id="display-code" class="code-display">------</div>
+                <div class="code-actions">
+                    <button id="btn-copy-code" class="btn-sm" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        Copy Code
+                    </button>
+                    <button id="btn-copy-link" class="btn-sm" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                        Copy Link
+                    </button>
+                </div>
+            </div>
+
+            <div class="qr-wrap">
+                <div id="qr-canvas-box"></div>
+                <span class="qr-subtext">Scan with your phone's camera to connect instantly</span>
+            </div>
+
+            <div class="switch-mode-divider">
+                <span>OR</span>
+            </div>
+
+            <button id="btn-switch-to-join" class="btn-outline" type="button">
+                Enter a code from another device
+            </button>
+        </section>
+
+        <!-- PANEL 2: JOIN WITH CODE (RECEIVER VIEW) -->
+        <section id="panel-join" class="panel">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 6px;">Connect to Device</h2>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">Enter the 6-character code shown on the other screen</p>
+            </div>
+
+            <div class="input-group">
+                <label for="input-code" class="hidden">Pairing code</label>
+                <input id="input-code" type="text" maxlength="6" placeholder="A1B2C3" class="code-input"
+                       autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="latin" aria-label="Pairing code">
+            </div>
+
+            <button id="btn-connect" class="btn-primary" type="button" disabled>
+                Connect to Device
+            </button>
+
+            <div class="scan-divider"><span>or</span></div>
+            <button id="btn-scan-qr" class="btn-outline scan-button" type="button">Scan QR code instead</button>
+            <div id="scanner-panel" class="scanner-panel hidden">
+                <video id="scanner-video" autoplay muted playsinline aria-label="Camera preview for QR scanning"></video>
+                <p id="scanner-status" role="status">Point your camera at the other device’s DropLink QR code.</p>
+                <button id="btn-stop-scanner" class="btn-sm" type="button">Close camera</button>
+            </div>
+
+            <div style="margin-top: 14px; text-align: center; font-size: 0.78rem; color: var(--text-muted); line-height: 1.45;">
+                ⚡ <strong>Speed Tip:</strong> Connection speed depends on your network. If a hotspot connection fails, try the local link option.
+            </div>
+
+            <div class="switch-mode-divider">
+                <span>OR</span>
+            </div>
+
+            <button id="btn-switch-to-sender" class="btn-outline" type="button">
+                Show my code instead
+            </button>
+        </section>
+
+        <!-- PANEL 3: CONNECTED & READY -->
+        <section id="panel-connected" class="panel">
+            <div class="connected-bar">
+                <span>🔗 Connected to <span id="connected-peer-code" class="peer-code">peer</span></span>
+                <button id="btn-disconnect" class="btn-ghost" type="button">Disconnect</button>
+            </div>
+
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose files to send">
+                <input type="file" id="file-input" multiple style="display: none;">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+                <h3 class="dropzone-title">Drop files here to send</h3>
+                <p class="dropzone-desc">or tap to browse — both devices can send</p>
+            </div>
+
+            <section class="text-share" aria-labelledby="text-share-title">
+                <div class="text-share-heading"><div><span class="text-share-eyebrow">DEVICE TO DEVICE</span><h3 id="text-share-title">Share text</h3></div><span class="text-share-icon" aria-hidden="true">↗</span></div>
+                <p class="text-share-description">Send a message, link, or anything copied to your clipboard.</p>
+                <label class="text-share-label" for="text-to-send">Your text</label>
+                <textarea id="text-to-send" rows="4" placeholder="Type or paste something here…"></textarea>
+                <div class="text-share-actions"><button id="btn-paste-text" class="btn-sm" type="button">Paste from clipboard</button><button id="btn-send-text" class="btn-primary" type="button">Send text <span aria-hidden="true">↗</span></button></div>
+                <p class="text-share-note">Up to 12 KB per message · Clipboard access only when you tap paste</p>
+                <div id="text-history" class="received-text hidden" aria-live="polite">
+                    <div class="text-history-header"><span>RECENT TEXTS</span><span>LAST 2</span></div>
+                    <div id="text-history-list"></div>
+                </div>
+            </section>
+            <div style="margin-top: 16px; text-align: center;">
+                <p style="font-size: 0.82rem; color: var(--text-muted);">
+                    Peer-to-peer link established. Your files are sent over the connection between devices.
+                </p>
+            </div>
+        </section>
+
+        <!-- PANEL 4: ACTIVE TRANSFER PROGRESS -->
+        <section id="panel-transfer" class="panel">
+            <div class="queue-pill hidden" id="queue-pill">File 1 of 1</div>
+            <div class="transfer-card">
+                <div class="file-info-header">
+                    <div class="file-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <div class="file-details">
+                        <div id="transfer-file-name" class="file-name">filename.ext</div>
+                        <div id="transfer-file-size" class="file-meta">0 MB</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-wrap">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+
+                <div class="transfer-stats">
+                    <span id="transfer-percent" class="stat-strong">0%</span>
+                    <span id="transfer-speed">0 B/s</span>
+                    <span id="transfer-bytes">0 / 0</span>
+                    <span id="transfer-eta">—</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 16px;">
+                <p id="transfer-direction-text" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+                    Sending directly to peer...
+                </p>
+                <div id="transfer-wait" class="transfer-wait hidden">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="transfer-wait-text">Waiting for the other device…</span>
+                </div>
+            </div>
+
+            <!-- Big-file, low-memory receive option (shown only when useful) -->
+            <div id="disk-prompt" class="disk-prompt hidden">
+                <div class="disk-prompt-title">📦 Big file incoming</div>
+                <p id="disk-prompt-text" class="disk-prompt-text"></p>
+                <div class="disk-prompt-actions">
+                    <button id="btn-save-disk" class="btn-primary" type="button">💾 Save straight to disk</button>
+                    <button id="btn-memory-mode" class="btn-ghost" type="button">Receive normally</button>
+                </div>
+                <p class="disk-prompt-note">Disk mode writes the file directly to storage as it arrives — much lighter on RAM for big files. If you do nothing, normal receiving starts automatically in a few seconds.</p>
+            </div>
+
+            <div class="transfer-actions">
+                <button id="btn-cancel-transfer" class="btn-danger-outline" type="button">Cancel transfer</button>
+            </div>
+        </section>
+
+        <!-- PANEL 5: TRANSFER COMPLETE -->
+        <section id="panel-complete" class="panel">
+            <div class="complete-card">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <h2 id="complete-title" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;">Transfer Complete!</h2>
+                <p id="complete-detail-text" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; word-break: break-word;">
+                    File downloaded successfully.
+                </p>
+
+                <!-- Media preview (images, video, audio) -->
+                <div id="media-preview-container" class="hidden" style="margin-bottom: 20px;"></div>
+
+                <!-- Manual fallback link if auto-download was blocked -->
+                <div id="manual-download-wrap" class="hidden" style="margin-bottom: 16px;">
+                    <a id="manual-download-btn" class="btn-sm" style="display: inline-flex; padding: 10px 20px; font-weight: 700; color: var(--primary);">
+                        Save file manually
+                    </a>
+                </div>
+
+                <!-- Shown when delivery was not confirmed by the receiver -->
+                <button id="btn-retry-send" class="btn-primary hidden" type="button" style="margin-bottom: 10px;">
+                    🔁 Send the file again
+                </button>
+
+                <button id="btn-send-another" class="btn-primary" type="button">
+                    Send another file
+                </button>
+            </div>
+        </section>
+        <div class="workspace-footnote"><span class="footnote-dot"></span> Your files stay between your devices</div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+    <script src="js/core.js"></script>
+    <script src="js/connection.js"></script>
+    <script src="js/transfer.js"></script>
+    <script src="js/text-share.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/scanner.js"></script>
+</body>
+</html>
