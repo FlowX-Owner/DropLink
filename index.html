@@ -2,638 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0F0F0F">
+    <meta name="droplink-version" content="2.1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236366f1'/%3E%3Cpath d='M12 5v9m0 0l-3.5-3.5M12 14l3.5-3.5M5 17.5v.5a1 1 0 001 1h12a1 1 0 001-1v-.5' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="DropLink — Instant Peer-to-Peer File Transfer">
+    <meta property="og:description" content="Send files device-to-device over WebRTC. Direct device-to-device file sharing.">
+    <meta name="twitter:card" content="summary">
+    <meta name="description" content="DropLink — instant peer-to-peer file transfer. Files go straight between devices over WebRTC. No uploads, no server storage.">
     <title>DropLink — Instant Peer-to-Peer File Transfer</title>
     <!-- PeerJS for WebRTC P2P DataChannels -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
     <!-- QRCode.js for client-side QR generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --primary-light: #eef2ff;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --bg-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #9333ea 100%);
-            --card-bg: rgba(255, 255, 255, 0.95);
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --border-light: #e2e8f0;
-            --radius-lg: 24px;
-            --radius-md: 14px;
-            --radius-sm: 8px;
-            --shadow-xl: 0 20px 45px -10px rgba(0, 0, 0, 0.25), 0 10px 20px -5px rgba(0, 0, 0, 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            min-height: 100vh;
-            background: var(--bg-gradient);
-            background-attachment: fixed;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: var(--text-dark);
-        }
-
-        .container {
-            width: 100%;
-            max-width: 520px;
-            background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            border-radius: var(--radius-lg);
-            padding: 36px 32px;
-            box-shadow: var(--shadow-xl);
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-        }
-
-        /* Top Bar */
-        .header {
-            text-align: center;
-            margin-bottom: 28px;
-        }
-
-        .logo-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .logo-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-        }
-
-        .logo-icon svg {
-            width: 24px;
-            height: 24px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .logo-title {
-            font-size: 1.85rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #1e1b4b, #4338ca);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .tagline {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-top: 4px;
-        }
-
-        .privacy-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 0.76rem;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 999px;
-            margin-top: 10px;
-            border: 1px solid var(--border-light);
-        }
-
-        .privacy-pill svg {
-            width: 13px;
-            height: 13px;
-            stroke: var(--success);
-            fill: none;
-            stroke-width: 2.5;
-        }
-
-        /* Status Badge */
-        .status-badge {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 24px;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: #f8fafc;
-            border: 1px solid var(--border-light);
-            transition: all 0.3s ease;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--warning);
-            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
-            animation: pulse-dot 2s infinite;
-        }
-
-        .status-badge.connected .status-dot {
-            background: var(--success);
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
-        }
-
-        .status-badge.error .status-dot {
-            background: var(--danger);
-            animation: none;
-        }
-
-        @keyframes pulse-dot {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
-            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-        }
-
-        /* Panels */
-        .panel {
-            display: none;
-            animation: fadeIn 0.35s ease;
-        }
-
-        .panel.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Pairing Panel */
-        .code-box {
-            background: #f8fafc;
-            border: 2px dashed #cbd5e1;
-            border-radius: var(--radius-md);
-            padding: 24px 16px;
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        .code-label {
-            font-size: 0.82rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .code-display {
-            font-size: 2.75rem;
-            font-weight: 800;
-            letter-spacing: 6px;
-            color: var(--primary);
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            user-select: all;
-            margin-bottom: 12px;
-        }
-
-        .code-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .btn-sm {
-            padding: 8px 16px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-light);
-            background: white;
-            color: var(--text-dark);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-sm:hover {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-        }
-
-        .qr-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 20px 0;
-        }
-
-        #qr-canvas-box {
-            background: white;
-            padding: 14px;
-            border-radius: var(--radius-md);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-            border: 1px solid var(--border-light);
-        }
-
-        .qr-subtext {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 10px;
-        }
-
-        .switch-mode-divider {
-            position: relative;
-            text-align: center;
-            margin: 24px 0 16px 0;
-        }
-
-        .switch-mode-divider::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 50%;
-            width: 100%;
-            height: 1px;
-            background: var(--border-light);
-        }
-
-        .switch-mode-divider span {
-            background: var(--card-bg);
-            padding: 0 14px;
-            position: relative;
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            font-weight: 600;
-        }
-
-        .btn-outline {
-            width: 100%;
-            padding: 12px 20px;
-            border-radius: var(--radius-md);
-            border: 2px solid var(--border-light);
-            background: transparent;
-            color: var(--text-dark);
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-outline:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: var(--primary-light);
-        }
-
-        /* Connect with Code Panel */
-        .input-group {
-            margin-bottom: 20px;
-        }
-
-        .code-input {
-            width: 100%;
-            padding: 16px;
-            font-size: 2rem;
-            text-align: center;
-            font-weight: 800;
-            letter-spacing: 6px;
-            text-transform: uppercase;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            border: 2px solid var(--border-light);
-            border-radius: var(--radius-md);
-            outline: none;
-            transition: all 0.2s;
-            background: #f8fafc;
-        }
-
-        .code-input:focus {
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border: none;
-            border-radius: var(--radius-md);
-            color: white;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        /* Connected & Drop Zone */
-        .dropzone {
-            border: 2px dashed #a5b4fc;
-            background: #f5f7ff;
-            border-radius: var(--radius-md);
-            padding: 44px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            position: relative;
-        }
-
-        .dropzone.dragover {
-            border-color: var(--primary);
-            background: #eef2ff;
-            transform: scale(1.02);
-            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.15);
-        }
-
-        .dropzone-icon {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 16px;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            border-radius: 50%;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);
-        }
-
-        .dropzone-icon svg {
-            width: 30px;
-            height: 30px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2.2;
-        }
-
-        .dropzone-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 6px;
-        }
-
-        .dropzone-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        /* Receiver Ready Radar */
-        .receiver-ready-box {
-            text-align: center;
-            padding: 30px 16px;
-        }
-
-        .radar-pulse {
-            width: 90px;
-            height: 90px;
-            margin: 0 auto 20px;
-            background: rgba(99, 102, 241, 0.1);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .radar-pulse::before, .radar-pulse::after {
-            content: "";
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 2px solid var(--primary);
-            animation: ripple 2.5s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-
-        .radar-pulse::after {
-            animation-delay: 1.25s;
-        }
-
-        @keyframes ripple {
-            0% { transform: scale(0.6); opacity: 1; }
-            100% { transform: scale(1.7); opacity: 0; }
-        }
-
-        .radar-pulse svg {
-            width: 38px;
-            height: 38px;
-            color: var(--primary);
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-        }
-
-        /* Transfer Progress */
-        .transfer-card {
-            background: #f8fafc;
-            border-radius: var(--radius-md);
-            padding: 24px;
-            border: 1px solid var(--border-light);
-            margin-bottom: 16px;
-        }
-
-        .file-info-header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .file-icon {
-            width: 46px;
-            height: 46px;
-            background: white;
-            border-radius: var(--radius-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-            border: 1px solid var(--border-light);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            flex-shrink: 0;
-        }
-
-        .file-icon svg {
-            width: 24px;
-            height: 24px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-        }
-
-        .file-details {
-            overflow: hidden;
-            flex-grow: 1;
-        }
-
-        .file-name {
-            font-size: 0.98rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .file-meta {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .progress-bar-wrap {
-            height: 12px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-            position: relative;
-            margin-bottom: 12px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--accent));
-            border-radius: 999px;
-            transition: width 0.15s ease-out;
-        }
-
-        .transfer-stats {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        /* Success & Complete */
-        .complete-card {
-            text-align: center;
-            padding: 24px 16px;
-        }
-
-        .success-icon {
-            width: 64px;
-            height: 64px;
-            background: #d1fae5;
-            color: var(--success);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 16px;
-        }
-
-        .success-icon svg {
-            width: 34px;
-            height: 34px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2.5;
-        }
-
-        /* Error Banner */
-        .error-card {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-            padding: 16px;
-            border-radius: var(--radius-md);
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            white-space: pre-wrap;
-            line-height: 1.5;
-        }
-
-        .error-card svg {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-        }
-
-        /* Toast notifications */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: #1e293b;
-            color: white;
-            padding: 12px 22px;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-            transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-        }
-
-        /* Mobile tweaks */
-        @media (max-width: 480px) {
-            .container {
-                padding: 28px 20px;
-                border-radius: 20px;
-            }
-            .code-display {
-                font-size: 2.2rem;
-                letter-spacing: 4px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -642,27 +25,46 @@
         <header class="header">
             <div class="logo-wrap">
                 <div class="logo-icon">
-                    <svg viewBox="0 0 24 24"><path d="M12 2v10m0 0l-4-4m4 4l4-4M3 15v3a3 3 0 003 3h12a3 3 0 003-3v-3"/></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10m0 0l-4-4m4 4l4-4M3 15v3a3 3 0 003 3h12a3 3 0 003-3v-3"/></svg>
                 </div>
                 <h1 class="logo-title">DropLink</h1>
             </div>
-            <p class="tagline">Direct peer-to-peer file sharing between devices</p>
+            <div class="hero-copy"><p class="hero-eyebrow"><span></span> SIMPLE FILE SHARING</p><h2>Files, straight<br>to each other<span class="hero-period">.</span></h2><p class="tagline">A little less uploading. A lot more sharing. Connect your devices and send files directly.</p><div class="hero-steps"><div><span>01</span> Connect your devices</div><div><span>02</span> Choose your files</div><div><span>03</span> Send them across</div></div></div>
             <div class="privacy-pill">
-                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Direct WebRTC • 100% Private • No Server Storage
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Peer-to-peer transfer · No file uploads
             </div>
         </header>
 
+        <main class="workspace" aria-label="File sharing workspace">
+        <div class="workspace-heading"><div><span class="workspace-kicker">YOUR WORKSPACE</span><h2>Connect a device</h2></div><span class="workspace-index">01 / 03</span></div>
         <!-- Status Indicator -->
-        <div id="status-badge" class="status-badge">
+        <div id="status-badge" class="status-badge" role="status" aria-live="polite">
             <span class="status-dot"></span>
             <span id="status-text">Initializing peer network...</span>
         </div>
 
         <!-- Global Error Alert -->
-        <div id="error-banner" class="error-card" style="display: none;">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <div id="error-text">An unexpected error occurred.</div>
+        <div id="error-banner" class="error-card hidden" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div style="flex: 1; min-width: 0;">
+                <div id="error-text">An unexpected error occurred.</div>
+                <button id="btn-retry-conn" class="btn-sm hidden" type="button"
+                        style="margin-top: 10px; background: #fff; border-color: #fecaca; color: #b91c1c; font-weight: 700;">
+                    Retry connection
+                </button>
+            </div>
+        </div>
+
+        <!-- Same-network / mDNS hint -->
+        <div id="local-hint" class="local-hint hidden" role="status">
+            <div class="local-hint-title">📶 Having trouble on a hotspot or Wi-Fi?</div>
+            <p id="local-hint-text">
+                If both devices are on the same hotspot or Wi-Fi, the button below may help.
+                It asks for microphone or camera permission only when you click it. The app
+                immediately stops the stream and does not record audio or video. You may need to retry the connection.
+            </p>
+            <button id="btn-fix-local" class="btn-sm" type="button">Enable direct local link</button>
         </div>
 
         <!-- PANEL 1: SENDER CODE & QR (DEFAULT VIEW) -->
@@ -671,12 +73,12 @@
                 <div class="code-label">Pairing Code</div>
                 <div id="display-code" class="code-display">------</div>
                 <div class="code-actions">
-                    <button id="btn-copy-code" class="btn-sm">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                    <button id="btn-copy-code" class="btn-sm" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                         Copy Code
                     </button>
-                    <button id="btn-copy-link" class="btn-sm">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                    <button id="btn-copy-link" class="btn-sm" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
                         Copy Link
                     </button>
                 </div>
@@ -691,7 +93,7 @@
                 <span>OR</span>
             </div>
 
-            <button id="btn-switch-to-join" class="btn-outline">
+            <button id="btn-switch-to-join" class="btn-outline" type="button">
                 Enter a code from another device
             </button>
         </section>
@@ -704,51 +106,70 @@
             </div>
 
             <div class="input-group">
-                <input id="input-code" type="text" maxlength="6" placeholder="A1B2C3" class="code-input" autocomplete="off" spellcheck="false">
+                <label for="input-code" class="hidden">Pairing code</label>
+                <input id="input-code" type="text" maxlength="6" placeholder="A1B2C3" class="code-input"
+                       autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="latin" aria-label="Pairing code">
             </div>
 
-            <button id="btn-connect" class="btn-primary" disabled>
+            <button id="btn-connect" class="btn-primary" type="button" disabled>
                 Connect to Device
             </button>
 
-            <div style="margin-top: 14px; text-align: center; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">
-                ⚡ <strong>Speed Tip:</strong> For fastest transfers (10–50+ MB/s), connect both devices to the same Wi-Fi router. Hotspots use relay mode which is reliable but slower.
+            <div style="margin-top: 14px; text-align: center; font-size: 0.78rem; color: var(--text-muted); line-height: 1.45;">
+                ⚡ <strong>Speed Tip:</strong> Connection speed depends on your network. If a hotspot connection fails, try the local link option.
             </div>
 
             <div class="switch-mode-divider">
                 <span>OR</span>
             </div>
 
-            <button id="btn-switch-to-sender" class="btn-outline">
+            <button id="btn-switch-to-sender" class="btn-outline" type="button">
                 Show my code instead
             </button>
         </section>
 
-        <!-- PANEL 3: CONNECTED & READY (DROPZONE FOR SENDER / RADAR FOR RECEIVER) -->
+        <!-- PANEL 3: CONNECTED & READY -->
         <section id="panel-connected" class="panel">
-            <!-- Dropzone: Visible on both sides (either device can send!) -->
-            <div id="dropzone" class="dropzone">
-                <input type="file" id="file-input" multiple style="display: none;">
-                <div class="dropzone-icon">
-                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                </div>
-                <h3 class="dropzone-title">Drop files here to send</h3>
-                <p class="dropzone-desc">or click anywhere in this box to browse files</p>
+            <div class="connected-bar">
+                <span>🔗 Connected to <span id="connected-peer-code" class="peer-code">peer</span></span>
+                <button id="btn-disconnect" class="btn-ghost" type="button">Disconnect</button>
             </div>
 
-            <div style="margin-top: 18px; text-align: center;">
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose files to send">
+                <input type="file" id="file-input" multiple style="display: none;">
+                <div class="dropzone-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+                <h3 class="dropzone-title">Drop files here to send</h3>
+                <p class="dropzone-desc">or tap to browse — both devices can send</p>
+            </div>
+
+            <section class="text-share" aria-labelledby="text-share-title">
+                <div class="text-share-heading"><div><span class="text-share-eyebrow">DEVICE TO DEVICE</span><h3 id="text-share-title">Share text</h3></div><span class="text-share-icon" aria-hidden="true">↗</span></div>
+                <p class="text-share-description">Send a message, link, or anything copied to your clipboard.</p>
+                <label class="text-share-label" for="text-to-send">Your text</label>
+                <textarea id="text-to-send" rows="4" placeholder="Type or paste something here…"></textarea>
+                <div class="text-share-actions"><button id="btn-paste-text" class="btn-sm" type="button">Paste from clipboard</button><button id="btn-send-text" class="btn-primary" type="button">Send text <span aria-hidden="true">↗</span></button></div>
+                <p class="text-share-note">Up to 12 KB per message · Clipboard access only when you tap paste</p>
+                <div id="received-text-box" class="received-text hidden" aria-live="polite">
+                    <div class="received-text-top"><span>RECEIVED TEXT</span><button id="btn-copy-received" class="btn-sm" type="button">Copy text</button></div>
+                    <div id="received-text-content" class="received-text-content"></div>
+                </div>
+            </section>
+            <div style="margin-top: 16px; text-align: center;">
                 <p style="font-size: 0.82rem; color: var(--text-muted);">
-                    Peer-to-peer link established. Select any file or photos to start streaming.
+                    Peer-to-peer link established. Your files are sent over the connection between devices.
                 </p>
             </div>
         </section>
 
         <!-- PANEL 4: ACTIVE TRANSFER PROGRESS -->
         <section id="panel-transfer" class="panel">
+            <div class="queue-pill hidden" id="queue-pill">File 1 of 1</div>
             <div class="transfer-card">
                 <div class="file-info-header">
                     <div class="file-icon">
-                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>
                     <div class="file-details">
                         <div id="transfer-file-name" class="file-name">filename.ext</div>
@@ -756,21 +177,26 @@
                     </div>
                 </div>
 
-                <div class="progress-bar-wrap">
+                <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-wrap">
                     <div id="progress-fill" class="progress-fill"></div>
                 </div>
 
                 <div class="transfer-stats">
-                    <span id="transfer-percent">0%</span>
-                    <span id="transfer-speed">0.0 MB/s</span>
-                    <span id="transfer-bytes">0 / 0 MB</span>
+                    <span id="transfer-percent" class="stat-strong">0%</span>
+                    <span id="transfer-speed">0 B/s</span>
+                    <span id="transfer-bytes">0 / 0</span>
+                    <span id="transfer-eta">—</span>
                 </div>
             </div>
 
-            <div style="text-align: center;">
+            <div style="text-align: center; margin-bottom: 16px;">
                 <p id="transfer-direction-text" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
                     Sending directly to peer...
                 </p>
+            </div>
+
+            <div class="transfer-actions">
+                <button id="btn-cancel-transfer" class="btn-danger-outline" type="button">Cancel transfer</button>
             </div>
         </section>
 
@@ -778,974 +204,39 @@
         <section id="panel-complete" class="panel">
             <div class="complete-card">
                 <div class="success-icon">
-                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>
-                <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;">Transfer Complete!</h2>
-                <p id="complete-detail-text" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                <h2 id="complete-title" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 6px;">Transfer Complete!</h2>
+                <p id="complete-detail-text" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; word-break: break-word;">
                     File downloaded successfully.
                 </p>
 
-                <!-- Media Preview Container (for Images & Videos) -->
-                <div id="media-preview-container" style="display: none; margin-bottom: 20px;"></div>
+                <!-- Media preview (images, video, audio) -->
+                <div id="media-preview-container" class="hidden" style="margin-bottom: 20px;"></div>
 
-                <!-- Manual fallback link in case auto-download is restricted -->
-                <div id="manual-download-wrap" style="display: none; margin-bottom: 16px;">
+                <!-- Manual fallback link if auto-download was blocked -->
+                <div id="manual-download-wrap" class="hidden" style="margin-bottom: 16px;">
                     <a id="manual-download-btn" class="btn-sm" style="display: inline-flex; padding: 10px 20px; font-weight: 700; color: var(--primary);">
-                        Click here to save file
+                        Save file manually
                     </a>
                 </div>
 
-                <button id="btn-send-another" class="btn-primary">
-                    Send Another File
+                <button id="btn-send-another" class="btn-primary" type="button">
+                    Send another file
                 </button>
             </div>
         </section>
+        <div class="workspace-footnote"><span class="footnote-dot"></span> Your files stay between your devices</div>
+        </main>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="toast">Copied to clipboard!</div>
-
-    <script>
-        /* ==========================================================================
-           DropLink Core Logic
-           - WebRTC P2P DataChannel via PeerJS
-           - Pipelined 128KB Chunking with 4-byte sequence headers
-           - Native event-driven backpressure & throttled UI updates
-           - Automatic Blob reassembly & silent browser download
-           ========================================================================== */
-
-        const TRANSFER_CONFIG = {
-            chunkSize: 128 * 1024,                // 128 KB per chunk (halves packet framing overhead vs 64KB)
-            pipelineDepth: 4,                     // Asynchronously pre-read 4 chunks ahead in memory (512KB prefetch)
-            bufferHighWaterMark: 4 * 1024 * 1024, // 4 MB high-water mark keeps SCTP pipe full
-            bufferLowWaterMark: 1 * 1024 * 1024,  // 1 MB low-water mark for event-driven drain
-            uiUpdateIntervalMs: 100               // Throttle UI DOM updates to at most 10 times/second
-        };
-        const PEER_PREFIX = 'DROPLINK-V1-'; // Unique namespace prefix to avoid ID collisions on PeerJS cloud
-
-        // Application State
-        const state = {
-            peer: null,
-            conn: null,
-            myCode: '',
-            targetCode: '',
-            isInitiator: false,
-            fileQueue: [],
-            isTransferring: false,
-            activeTransfer: null,
-            receivedChunks: [],
-            receivedBytes: 0,
-            receivedCount: 0,
-            doneSignalReceived: false,
-            transferStartTime: 0,
-            connectionRetryAttempt: 0,
-            connectionAttemptId: 0,
-            connectionRoute: null,
-            lastTransferUiUpdate: 0,
-            pendingUiFrame: null
-        };
-
-        // DOM Elements
-        const statusBadge = document.getElementById('status-badge');
-        const statusText = document.getElementById('status-text');
-        const errorBanner = document.getElementById('error-banner');
-        const errorText = document.getElementById('error-text');
-        const toast = document.getElementById('toast');
-
-        // Panels
-        const panelSender = document.getElementById('panel-sender');
-        const panelJoin = document.getElementById('panel-join');
-        const panelConnected = document.getElementById('panel-connected');
-        const panelTransfer = document.getElementById('panel-transfer');
-        const panelComplete = document.getElementById('panel-complete');
-
-        // Form & Button Controls
-        const displayCode = document.getElementById('display-code');
-        const btnCopyCode = document.getElementById('btn-copy-code');
-        const btnCopyLink = document.getElementById('btn-copy-link');
-        const btnSwitchToJoin = document.getElementById('btn-switch-to-join');
-        const btnSwitchToSender = document.getElementById('btn-switch-to-sender');
-        const inputCode = document.getElementById('input-code');
-        const btnConnect = document.getElementById('btn-connect');
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('file-input');
-        const btnSendAnother = document.getElementById('btn-send-another');
-
-        // Progress & Preview Controls
-        const transferFileName = document.getElementById('transfer-file-name');
-        const transferFileSize = document.getElementById('transfer-file-size');
-        const progressFill = document.getElementById('progress-fill');
-        const transferPercent = document.getElementById('transfer-percent');
-        const transferSpeed = document.getElementById('transfer-speed');
-        const transferBytes = document.getElementById('transfer-bytes');
-        const transferDirectionText = document.getElementById('transfer-direction-text');
-        const completeDetailText = document.getElementById('complete-detail-text');
-        const mediaPreviewContainer = document.getElementById('media-preview-container');
-        const manualDownloadWrap = document.getElementById('manual-download-wrap');
-        const manualDownloadBtn = document.getElementById('manual-download-btn');
-
-        // ----------------------------------------------------------------------
-        // Utilities
-        // ----------------------------------------------------------------------
-
-        function showPanel(panel) {
-            [panelSender, panelJoin, panelConnected, panelTransfer, panelComplete].forEach(p => {
-                p.classList.remove('active');
-            });
-            panel.classList.add('active');
-        }
-
-        function setStatus(text, status = 'waiting') {
-            statusText.textContent = text;
-            statusBadge.className = 'status-badge ' + status;
-        }
-
-        function showError(msg) {
-            errorText.textContent = msg;
-            errorBanner.style.display = 'flex';
-        }
-
-        function hideError() {
-            errorBanner.style.display = 'none';
-        }
-
-        function showToast(msg) {
-            toast.textContent = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2500);
-        }
-
-        function formatBytes(bytes) {
-            if (bytes === 0) return '0 B';
-            const k = 1024;
-            const sizes = ['B', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-        }
-
-        // Generate clean, unambiguous 6-character alphanumeric code
-        function generateCode() {
-            const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // Removed similar looking chars (0, O, 1, I)
-            let result = '';
-            for (let i = 0; i < 6; i++) {
-                result += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return result;
-        }
-
-        // Comprehensive MIME type mapper to guarantee media plays properly
-        function getMimeType(filename, fileType) {
-            if (fileType && fileType !== 'application/octet-stream' && fileType !== '') {
-                return fileType;
-            }
-            const ext = (filename.split('.').pop() || '').toLowerCase();
-            const map = {
-                'jpg': 'image/jpeg',
-                'jpeg': 'image/jpeg',
-                'png': 'image/png',
-                'gif': 'image/gif',
-                'webp': 'image/webp',
-                'svg': 'image/svg+xml',
-                'bmp': 'image/bmp',
-                'heic': 'image/heic',
-                'heif': 'image/heif',
-                'ico': 'image/x-icon',
-                'mp4': 'video/mp4',
-                'webm': 'video/webm',
-                'mov': 'video/quicktime',
-                'mkv': 'video/x-matroska',
-                'avi': 'video/x-msvideo',
-                '3gp': 'video/3gpp',
-                'm4v': 'video/x-m4v',
-                'mp3': 'audio/mpeg',
-                'wav': 'audio/wav',
-                'ogg': 'audio/ogg',
-                'm4a': 'audio/mp4',
-                'pdf': 'application/pdf',
-                'zip': 'application/zip',
-                'txt': 'text/plain'
-            };
-            return map[ext] || fileType || 'application/octet-stream';
-        }
-
-        // Throttled UI updater (prevents main thread freezing on high throughput transfers)
-        function updateTransferProgress(bytesDone, totalBytes, startTime, force = false) {
-            const now = performance.now();
-            if (!force && now - state.lastTransferUiUpdate < TRANSFER_CONFIG.uiUpdateIntervalMs) {
-                return;
-            }
-            state.lastTransferUiUpdate = now;
-
-            const percent = totalBytes > 0 ? Math.min(100, Math.round((bytesDone / totalBytes) * 100)) : 100;
-            const elapsedSec = Math.max((now - startTime) / 1000, 0.001);
-            const speedBytes = elapsedSec > 0 ? (bytesDone / elapsedSec) : 0;
-
-            if (state.pendingUiFrame) {
-                cancelAnimationFrame(state.pendingUiFrame);
-            }
-
-            state.pendingUiFrame = requestAnimationFrame(() => {
-                progressFill.style.width = percent + '%';
-                transferPercent.textContent = percent + '%';
-                transferSpeed.textContent = formatBytes(speedBytes) + '/s';
-                transferBytes.textContent = `${formatBytes(bytesDone)} / ${formatBytes(totalBytes)}`;
-                state.pendingUiFrame = null;
-            });
-        }
-
-        // Detects if current connection is Direct Local (Wi-Fi), Direct STUN, or Relay (TURN)
-        async function detectConnectionRoute(conn) {
-            const pc = conn && conn.peerConnection;
-            if (!pc || !pc.getStats) return null;
-
-            try {
-                const stats = await pc.getStats();
-                let selectedPair = null;
-
-                stats.forEach(report => {
-                    if (report.type === 'candidate-pair' && report.state === 'succeeded' && (report.nominated || report.selected)) {
-                        selectedPair = report;
-                    }
-                });
-
-                if (!selectedPair) return null;
-
-                const local = stats.get(selectedPair.localCandidateId);
-                const remote = stats.get(selectedPair.remoteCandidateId);
-                const localType = local ? local.candidateType : '';
-                const remoteType = remote ? remote.candidateType : '';
-
-                let type = 'unknown';
-                if (localType === 'relay' || remoteType === 'relay') {
-                    type = 'relay';
-                } else if (localType === 'host' && remoteType === 'host') {
-                    type = 'host';
-                } else {
-                    type = 'srflx';
-                }
-
-                return { type, localType, remoteType };
-            } catch (e) {
-                console.warn('Error querying WebRTC stats:', e);
-                return null;
-            }
-        }
-
-        // Native WebRTC event-driven backpressure
-        // Avoids timer polling delays and keeps the SCTP pipe full
-        function waitForBufferSpace(dc) {
-            if (!dc || dc.readyState !== 'open') {
-                return Promise.resolve();
-            }
-
-            if (dc.bufferedAmount <= TRANSFER_CONFIG.bufferHighWaterMark) {
-                return Promise.resolve();
-            }
-
-            return new Promise((resolve) => {
-                let resolved = false;
-                const timer = setTimeout(() => {
-                    if (!resolved) {
-                        resolved = true;
-                        try { dc.removeEventListener('bufferedamountlow', onLow); } catch (_) {}
-                        resolve();
-                    }
-                }, 400);
-
-                const onLow = () => {
-                    if (!resolved) {
-                        resolved = true;
-                        clearTimeout(timer);
-                        resolve();
-                    }
-                };
-
-                try {
-                    dc.bufferedAmountLowThreshold = TRANSFER_CONFIG.bufferLowWaterMark;
-                    dc.addEventListener('bufferedamountlow', onLow, { once: true });
-                } catch (e) {
-                    clearTimeout(timer);
-                    resolve();
-                }
-            });
-        }
-
-        // Asynchronously slices, reads, and frames a chunk ahead of time (Prefetch Pipeline)
-        async function prepareChunk(file, chunkIndex, chunkSize) {
-            const start = chunkIndex * chunkSize;
-            const end = Math.min(start + chunkSize, file.size);
-            const slice = file.slice(start, end);
-            const arrayBuffer = await slice.arrayBuffer();
-
-            const packet = new Uint8Array(4 + arrayBuffer.byteLength);
-            new DataView(packet.buffer).setUint32(0, chunkIndex, false);
-            packet.set(new Uint8Array(arrayBuffer), 4);
-
-            return {
-                index: chunkIndex,
-                bytes: arrayBuffer.byteLength,
-                packet: packet.buffer
-            };
-        }
-
-        // ----------------------------------------------------------------------
-        // Initialization & Peer Connection Setup
-        // ----------------------------------------------------------------------
-
-        function initApp() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const codeParam = urlParams.get('code');
-
-            if (codeParam && codeParam.trim().length === 6) {
-                // Device B opened via QR or direct link -> Join mode
-                const targetCode = codeParam.trim().toUpperCase();
-                showPanel(panelJoin);
-                inputCode.value = targetCode;
-                btnConnect.disabled = false;
-                initJoinerPeer(targetCode);
-            } else {
-                // Device A -> Sender mode with generated code + QR
-                initSenderPeer();
-            }
-        }
-
-        // Optimal STUN + TURN servers for rapid direct P2P NAT discovery
-        // STUN = tries direct hole punching first (fastest, up to 50+ MB/s)
-        // TURN UDP = low-latency relay fallback
-        // TURN TCP = firewall-resistant relay fallback
-        const ICE_CONFIG = {
-            iceServers: [
-                // Primary STUN servers - direct P2P hole punching
-                { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' },
-                { urls: 'stun:stun.cloudflare.com:3478' },
-                // High-priority UDP TURN relay fallback (faster throughput than TCP)
-                {
-                    urls: 'turn:openrelay.metered.ca:80?transport=udp',
-                    username: 'openrelayproject',
-                    credential: 'openrelayproject'
-                },
-                // TCP TURN fallback as last resort
-                {
-                    urls: [
-                        'turn:openrelay.metered.ca:80?transport=tcp',
-                        'turn:openrelay.metered.ca:443?transport=tcp'
-                    ],
-                    username: 'openrelayproject',
-                    credential: 'openrelayproject'
-                }
-            ],
-            // Pre-fetch candidates for snappy negotiation
-            iceCandidatePoolSize: 8,
-            iceTransportPolicy: 'all'
-        };
-
-        function initSenderPeer() {
-            state.myCode = generateCode();
-            state.isInitiator = true;
-            displayCode.textContent = state.myCode;
-            setStatus('Waiting for peer to connect...', 'waiting');
-            showPanel(panelSender);
-
-            // Render QR code
-            renderQRCode(state.myCode);
-
-            // Initialize PeerJS
-            try {
-                if (state.peer) state.peer.destroy();
-                state.peer = new Peer(PEER_PREFIX + state.myCode, {
-                    debug: 1,
-                    config: ICE_CONFIG
-                });
-
-                state.peer.on('open', (id) => {
-                    setStatus('Ready! Scan QR or enter code', 'waiting');
-                });
-
-                state.peer.on('connection', (conn) => {
-                    setupConnection(conn);
-                });
-
-                state.peer.on('error', handlePeerError);
-            } catch (err) {
-                showError('Could not initialize peer network: ' + err.message);
-            }
-        }
-
-        function initJoinerPeer(targetCode) {
-            state.targetCode = targetCode;
-            state.isInitiator = false;
-            hideError();
-            setStatus('Connecting to ' + targetCode + '...', 'waiting');
-
-            const startConnecting = () => {
-                setStatus('Connecting to ' + targetCode + '...', 'waiting');
-                const conn = state.peer.connect(PEER_PREFIX + targetCode, {
-                    reliable: true,
-                    serialization: 'raw'  // raw = no msgpack wrapping; passes ArrayBuffer directly
-                });
-                setupConnection(conn);
-            };
-
-            // Reuse existing open Peer if available to eliminate reconnect latency
-            if (state.peer && !state.peer.destroyed && state.peer.open) {
-                startConnecting();
-            } else if (state.peer && !state.peer.destroyed) {
-                state.peer.once('open', startConnecting);
-            } else {
-                try {
-                    state.peer = new Peer({
-                        debug: 1,
-                        config: ICE_CONFIG
-                    });
-                    state.peer.on('open', startConnecting);
-                    state.peer.on('error', handlePeerError);
-                } catch (err) {
-                    showError('Could not connect to peer: ' + err.message);
-                    btnConnect.disabled = false;
-                }
-            }
-        }
-
-        function setupConnection(conn) {
-            state.conn = conn;
-            const attemptId = state.connectionAttemptId;
-
-            // Monitor underlying WebRTC ICE connection state
-            const watchIce = () => {
-                const pc = conn.peerConnection;
-                if (!pc || conn._iceWatcherSet) return;
-                conn._iceWatcherSet = true;
-
-                pc.addEventListener('iceconnectionstatechange', () => {
-                    const iceState = pc.iceConnectionState;
-                    console.log('[DropLink ICE State]:', iceState);
-                    if (iceState === 'checking') {
-                        setStatus('Negotiating P2P link...', 'waiting');
-                    } else if (iceState === 'connected' || iceState === 'completed') {
-                        setStatus('Connected to peer!', 'connected');
-                    } else if (iceState === 'failed') {
-                        setStatus('P2P connection failed', 'error');
-                        showError('Direct connection could not be established. If one device is hot-spotting the other, cellular carriers often block direct P2P loopback. Try connecting both to the same Wi-Fi router or testing with two separate internet connections.');
-                    }
-                });
-            };
-
-            watchIce();
-            const iceCheckInterval = setInterval(watchIce, 200);
-
-            // 60-second connection timeout — retryAttempt in global state to survive re-entry
-            const connTimeout = setTimeout(() => {
-                clearInterval(iceCheckInterval);
-                if (attemptId !== state.connectionAttemptId) return; // stale timeout from old attempt
-                if (conn.open) return;
-
-                state.connectionRetryAttempt++;
-
-                if (state.connectionRetryAttempt <= 1) {
-                    // First timeout: try once more automatically
-                    setStatus('Connection taking longer... retrying...', 'waiting');
-                    showError('Connection is taking longer than expected. This happens on mobile hotspots (double NAT). Retrying now...');
-                    try { conn.close(); } catch (_) {}
-                    setTimeout(() => {
-                        if (attemptId === state.connectionAttemptId) {
-                            initJoinerPeer(state.targetCode);
-                        }
-                    }, 1000);
-                } else {
-                    // Second timeout: give up with full diagnostics
-                    setStatus('Connection failed', 'error');
-                    showError('⚠️ Could not establish direct P2P connection.\n\n📱 Phone Hotspot Issue: Cellular carriers block P2P loopback when tethering.\n\n✅ Solutions:\n• Both devices on same Wi-Fi router (best)\n• Phone on 5G + laptop on different Wi-Fi\n• Restart both devices and try again\n\nTap "Show my code instead" to swap roles.');
-                    try { conn.close(); } catch (_) {}
-                    btnConnect.disabled = false;
-                }
-            }, 60000);
-
-            conn.on('open', () => {
-                clearTimeout(connTimeout);
-                clearInterval(iceCheckInterval);
-                state.connectionRetryAttempt = 0;
-                hideError();
-                showPanel(panelConnected);
-                showToast('Devices successfully paired!');
-
-                // Detect and display the connection route (Direct / STUN / TURN relay)
-                detectConnectionRoute(conn).then(route => {
-                    if (!route) {
-                        setStatus('Connected to peer!', 'connected');
-                        return;
-                    }
-                    state.connectionRoute = route;
-                    if (route.type === 'host') {
-                        setStatus('🚀 Direct Local connection (fastest)', 'connected');
-                    } else if (route.type === 'srflx' || route.type === 'prflx') {
-                        setStatus('🌐 Direct P2P connection active', 'connected');
-                    } else if (route.type === 'relay') {
-                        setStatus('🔄 Relay mode active (reliable, may be slower)', 'connected');
-                    } else {
-                        setStatus('Connected to peer!', 'connected');
-                    }
-                });
-            });
-
-            conn.on('data', handleIncomingData);
-
-            conn.on('close', () => {
-                clearTimeout(connTimeout);
-                clearInterval(iceCheckInterval);
-                setStatus('Peer disconnected', 'error');
-                showError('The connection was closed by the other device.');
-                showPanel(state.isInitiator ? panelSender : panelJoin);
-                btnConnect.disabled = false;
-            });
-
-            conn.on('error', (err) => {
-                clearTimeout(connTimeout);
-                clearInterval(iceCheckInterval);
-                showError('Connection error: ' + err.message);
-                btnConnect.disabled = false;
-            });
-        }
-
-        function handlePeerError(err) {
-            console.error('PeerJS error:', err);
-            btnConnect.disabled = false;
-            if (err.type === 'unavailable-id') {
-                // If code collision, automatically retry with new code
-                initSenderPeer();
-            } else if (err.type === 'peer-unavailable') {
-                setStatus('Device not found', 'error');
-                showError('Could not find device with code "' + state.targetCode + '". Make sure the other screen is open.');
-            } else {
-                setStatus('Network issue', 'error');
-                showError('Network error: ' + (err.message || err.type));
-            }
-        }
-
-        function renderQRCode(code) {
-            const qrBox = document.getElementById('qr-canvas-box');
-            qrBox.innerHTML = '';
-            const shareUrl = window.location.origin + window.location.pathname + '?code=' + code;
-
-            try {
-                new QRCode(qrBox, {
-                    text: shareUrl,
-                    width: 180,
-                    height: 180,
-                    colorDark: '#1e1b4b',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } catch (e) {
-                console.error('QR rendering error:', e);
-            }
-        }
-
-        // ----------------------------------------------------------------------
-        // Data Transfer Protocol (WebRTC DataChannel Streaming)
-        // ----------------------------------------------------------------------
-
-        async function queueFiles(files) {
-            if (!files || files.length === 0) return;
-            if (!state.conn || !state.conn.open) {
-                showError('Not connected to any device.');
-                return;
-            }
-
-            for (let i = 0; i < files.length; i++) {
-                state.fileQueue.push(files[i]);
-            }
-
-            if (!state.isTransferring) {
-                processNextFileInQueue();
-            }
-        }
-
-        async function processNextFileInQueue() {
-            if (state.fileQueue.length === 0) {
-                state.isTransferring = false;
-                return;
-            }
-
-            state.isTransferring = true;
-            const file = state.fileQueue.shift();
-            const mime = getMimeType(file.name, file.type);
-            const chunkSize = TRANSFER_CONFIG.chunkSize;
-            const totalChunks = Math.ceil(file.size / chunkSize);
-            const pipelineDepth = TRANSFER_CONFIG.pipelineDepth;
-
-            // Setup UI for Sender
-            transferFileName.textContent = file.name;
-            transferFileSize.textContent = formatBytes(file.size);
-            transferDirectionText.textContent = `Sending "${file.name}" to peer...`;
-            progressFill.style.width = '0%';
-            transferPercent.textContent = '0%';
-            transferSpeed.textContent = '0.0 MB/s';
-            transferBytes.textContent = `0 / ${formatBytes(file.size)}`;
-            if (mediaPreviewContainer) {
-                mediaPreviewContainer.innerHTML = '';
-                mediaPreviewContainer.style.display = 'none';
-            }
-            showPanel(panelTransfer);
-
-            // Step 1: Send metadata envelope with verified MIME type and chunk configuration
-            state.conn.send(JSON.stringify({
-                type: 'meta',
-                name: file.name,
-                size: file.size,
-                mimeType: mime,
-                totalChunks: totalChunks,
-                chunkSize: chunkSize
-            }));
-
-            // Step 2: Stream chunks via Pipelined Sliding Window (Parallel chunk prefetching)
-            let sentBytes = 0;
-            const startTime = performance.now();
-            const dc = state.conn.dataChannel;
-
-            // Prefetch Map to maintain sliding window of prepared binary packets
-            const preparedMap = new Map();
-            let nextIndexToPrepare = 0;
-
-            function schedulePrefetch(idx) {
-                if (idx < totalChunks && !preparedMap.has(idx)) {
-                    preparedMap.set(idx, prepareChunk(file, idx, chunkSize));
-                }
-            }
-
-            // Fill initial prefetch pipeline window (e.g. chunks 0, 1, 2, 3)
-            while (nextIndexToPrepare < Math.min(pipelineDepth, totalChunks)) {
-                schedulePrefetch(nextIndexToPrepare++);
-            }
-
-            for (let chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
-                if (!state.conn || !state.conn.open) {
-                    showError('Transfer aborted: connection lost.');
-                    state.isTransferring = false;
-                    return;
-                }
-
-                // Native event-driven backpressure: pause only if SCTP internal buffer is over 4MB
-                await waitForBufferSpace(dc);
-
-                // Retrieve pre-read chunk from sliding window
-                const chunkData = await preparedMap.get(chunkIdx);
-                preparedMap.delete(chunkIdx);
-
-                // Slide window forward by prefetching next chunk in background
-                if (nextIndexToPrepare < totalChunks) {
-                    schedulePrefetch(nextIndexToPrepare++);
-                }
-
-                state.conn.send(chunkData.packet);
-                sentBytes += chunkData.bytes;
-
-                // Throttled UI progress update
-                updateTransferProgress(sentBytes, file.size, startTime);
-            }
-
-            // Force final 100% update to UI
-            updateTransferProgress(file.size, file.size, startTime, true);
-
-            // Drain buffer before completion
-            await waitForBufferSpace(dc);
-
-            // Step 3: Send completion signal
-            state.conn.send(JSON.stringify({ type: 'done' }));
-
-            // Show complete panel on sender
-            completeDetailText.textContent = `"${file.name}" sent successfully.`;
-            manualDownloadWrap.style.display = 'none';
-            showPanel(panelComplete);
-            showToast('File sent successfully!');
-        }
-
-        // Handle incoming data packets on receiver
-        function handleIncomingData(data) {
-            if (typeof data === 'string') {
-                try {
-                    const msg = JSON.parse(data);
-
-                    if (msg.type === 'meta') {
-                        // Prepare receiver state
-                        state.activeTransfer = msg;
-                        state.receivedChunks = new Array(msg.totalChunks);
-                        state.receivedBytes = 0;
-                        state.receivedCount = 0;
-                        state.doneSignalReceived = false;
-                        state.transferStartTime = performance.now();
-
-                        // Reset media preview
-                        if (mediaPreviewContainer) {
-                            mediaPreviewContainer.innerHTML = '';
-                            mediaPreviewContainer.style.display = 'none';
-                        }
-
-                        // Update receiver UI
-                        transferFileName.textContent = msg.name;
-                        transferFileSize.textContent = formatBytes(msg.size);
-                        transferDirectionText.textContent = `Receiving "${msg.name}" directly from peer...`;
-                        progressFill.style.width = '0%';
-                        transferPercent.textContent = '0%';
-                        transferSpeed.textContent = '0.0 MB/s';
-                        transferBytes.textContent = `0 / ${formatBytes(msg.size)}`;
-                        showPanel(panelTransfer);
-                    } else if (msg.type === 'done') {
-                        state.doneSignalReceived = true;
-                        checkTransferCompletion();
-                    } else if (msg.type === 'ack') {
-                        // Acknowledgment from peer; proceed with queue if any
-                        if (state.fileQueue.length > 0) {
-                            processNextFileInQueue();
-                        }
-                    }
-                } catch (e) {
-                    console.error('Error parsing JSON message:', e);
-                }
-            } else {
-                // Binary chunk received - handle ArrayBuffer, Uint8Array or any typed view from PeerJS
-                let uint8 = null;
-                if (data instanceof ArrayBuffer) {
-                    uint8 = new Uint8Array(data);
-                } else if (data instanceof Uint8Array) {
-                    uint8 = data;
-                } else if (ArrayBuffer.isView(data)) {
-                    uint8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-                }
-
-                if (!uint8 || !state.activeTransfer) return;
-
-                const dataView = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
-                const chunkIndex = dataView.getUint32(0, false);
-                const chunkPayload = uint8.subarray(4);
-
-                if (!state.receivedChunks[chunkIndex]) {
-                    state.receivedChunks[chunkIndex] = chunkPayload;
-                    state.receivedBytes += chunkPayload.byteLength;
-                    state.receivedCount++;
-                }
-
-                // Throttled UI telemetry update
-                const totalSize = state.activeTransfer.size;
-                updateTransferProgress(state.receivedBytes, totalSize, state.transferStartTime);
-
-                // Check if transfer has finished
-                if (state.doneSignalReceived || state.receivedCount >= state.activeTransfer.totalChunks) {
-                    checkTransferCompletion();
-                }
-            }
-        }
-
-        function checkTransferCompletion() {
-            if (!state.activeTransfer) return;
-            const meta = state.activeTransfer;
-
-            // Ensure all chunks have arrived
-            if (state.receivedCount >= meta.totalChunks || state.receivedBytes >= meta.size) {
-                assembleAndDownloadFile();
-            }
-        }
-
-        function assembleAndDownloadFile() {
-            if (!state.activeTransfer) return;
-
-            const meta = state.activeTransfer;
-            updateTransferProgress(meta.size, meta.size, state.transferStartTime, true);
-
-            // Assemble clean Blob with verified MIME type
-            const blob = new Blob(state.receivedChunks, { type: meta.mimeType || 'application/octet-stream' });
-            const blobUrl = URL.createObjectURL(blob);
-
-            // Programmatic Auto-Download
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = blobUrl;
-            a.download = meta.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-
-            // In-app Media Preview & Player for photos and videos
-            if (mediaPreviewContainer) {
-                mediaPreviewContainer.innerHTML = '';
-                if (meta.mimeType.startsWith('image/')) {
-                    const img = document.createElement('img');
-                    img.src = blobUrl;
-                    img.alt = meta.name;
-                    img.style.maxWidth = '100%';
-                    img.style.maxHeight = '240px';
-                    img.style.borderRadius = '12px';
-                    img.style.objectFit = 'contain';
-                    img.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
-                    mediaPreviewContainer.appendChild(img);
-                    mediaPreviewContainer.style.display = 'block';
-                } else if (meta.mimeType.startsWith('video/')) {
-                    const video = document.createElement('video');
-                    video.src = blobUrl;
-                    video.controls = true;
-                    video.playsInline = true;
-                    video.autoplay = false;
-                    video.style.width = '100%';
-                    video.style.maxHeight = '260px';
-                    video.style.borderRadius = '12px';
-                    video.style.backgroundColor = '#000';
-                    video.style.boxShadow = '0 4px 15px rgba(0,0,0,0.15)';
-                    mediaPreviewContainer.appendChild(video);
-                    mediaPreviewContainer.style.display = 'block';
-                } else if (meta.mimeType.startsWith('audio/')) {
-                    const audio = document.createElement('audio');
-                    audio.src = blobUrl;
-                    audio.controls = true;
-                    audio.style.width = '100%';
-                    mediaPreviewContainer.appendChild(audio);
-                    mediaPreviewContainer.style.display = 'block';
-                } else {
-                    mediaPreviewContainer.style.display = 'none';
-                }
-            }
-
-            // Fallback link in case browser blocked auto-download
-            manualDownloadBtn.href = blobUrl;
-            manualDownloadBtn.download = meta.name;
-            manualDownloadWrap.style.display = 'block';
-
-            // Send acknowledgment back to sender
-            if (state.conn && state.conn.open) {
-                state.conn.send(JSON.stringify({ type: 'ack' }));
-            }
-
-            // Cleanup & UI
-            completeDetailText.textContent = `"${meta.name}" (${formatBytes(blob.size)}) received and saved!`;
-            showPanel(panelComplete);
-            showToast('File downloaded successfully!');
-
-            state.activeTransfer = null;
-            state.receivedChunks = [];
-        }
-
-        // ----------------------------------------------------------------------
-        // User Interface Event Listeners
-        // ----------------------------------------------------------------------
-
-        // Copy Code Button
-        btnCopyCode.addEventListener('click', () => {
-            if (!state.myCode) return;
-            navigator.clipboard.writeText(state.myCode).then(() => {
-                showToast('Code copied: ' + state.myCode);
-            }).catch(() => {
-                showToast('Could not copy automatically');
-            });
-        });
-
-        // Copy Link Button
-        btnCopyLink.addEventListener('click', () => {
-            if (!state.myCode) return;
-            const url = window.location.origin + window.location.pathname + '?code=' + state.myCode;
-            navigator.clipboard.writeText(url).then(() => {
-                showToast('Direct pairing link copied!');
-            }).catch(() => {
-                showToast('Could not copy link');
-            });
-        });
-
-        // Switch to Join Panel
-        btnSwitchToJoin.addEventListener('click', () => {
-            showPanel(panelJoin);
-            inputCode.focus();
-        });
-
-        // Switch back to Sender Panel
-        btnSwitchToSender.addEventListener('click', () => {
-            if (!state.myCode) {
-                initSenderPeer();
-            } else {
-                showPanel(panelSender);
-            }
-        });
-
-        // Code Input Handling
-        inputCode.addEventListener('input', (e) => {
-            const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            e.target.value = val;
-            btnConnect.disabled = val.length !== 6;
-
-            // Auto-submit on 6th character
-            if (val.length === 6) {
-                btnConnect.click();
-            }
-        });
-
-        // Connect Button Click
-        btnConnect.addEventListener('click', () => {
-            const code = inputCode.value.trim().toUpperCase();
-            if (code.length === 6) {
-                state.connectionRetryAttempt = 0;
-                state.connectionAttemptId++;
-                btnConnect.disabled = true;
-                initJoinerPeer(code);
-            }
-        });
-
-        // Drag & Drop Listeners
-        dropzone.addEventListener('click', () => {
-            fileInput.click();
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                queueFiles(e.target.files);
-                fileInput.value = ''; // Reset for re-selection
-            }
-        });
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropzone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.add('dragover');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropzone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('dragover');
-            });
-        });
-
-        dropzone.addEventListener('drop', (e) => {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            if (files && files.length > 0) {
-                queueFiles(files);
-            }
-        });
-
-        // Also allow dropping anywhere on the page when connected
-        window.addEventListener('dragover', (e) => {
-            e.preventDefault();
-        });
-
-        window.addEventListener('drop', (e) => {
-            e.preventDefault();
-            if (state.conn && state.conn.open && e.dataTransfer.files.length > 0) {
-                queueFiles(e.dataTransfer.files);
-            }
-        });
-
-        // Send Another Button
-        btnSendAnother.addEventListener('click', () => {
-            if (mediaPreviewContainer) {
-                mediaPreviewContainer.innerHTML = '';
-                mediaPreviewContainer.style.display = 'none';
-            }
-            showPanel(panelConnected);
-        });
-
-        // Start App
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+    <script src="js/core.js"></script>
+    <script src="js/connection.js"></script>
+    <script src="js/transfer.js"></script>
+    <script src="js/text-share.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
