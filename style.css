@@ -895,3 +895,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .file-offer-name { color:#f2f2f2; font-weight:650; overflow-wrap:anywhere; margin:18px 0 5px; }
 .file-offer-size { color:#aaa; font-size:.8rem; }.file-offer-actions { display:flex; gap:10px; margin-top:23px; }
 .file-offer-actions button { width:50%; min-height:46px; }.file-offer-actions .btn-primary { color:#0f0f0f; }
+.code-expiry { margin-top:13px; color:#999; font-size:.72rem; line-height:1.4; }
