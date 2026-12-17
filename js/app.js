@@ -24,6 +24,8 @@
     /* Events                                                                  */
     /* ---------------------------------------------------------------------- */
 
+    document.getElementById('btn-refresh-code').addEventListener('click', function () { revokePairingCode(); });
+
     btnCopyCode.addEventListener('click', function () {
         if (!state.myCode) return;
         copyText(state.myCode).then(function () {
@@ -60,7 +62,7 @@
             showToast('Disconnect first to change roles');
             return;
         }
-        if (state.myCode && state.peer && !state.peer.destroyed) {
+        if (state.hostMode && state.myCode && state.peer && !state.peer.destroyed && !codeExpired()) {
             showPanel(panelSender);
         } else {
             initHost();
@@ -109,17 +111,14 @@
     });
 
     btnDisconnect.addEventListener('click', function () {
-        if (state.sending) {
-            showToast('Cancel the transfer first');
-            return;
-        }
-        if (state.conn) {
-            try { state.conn.close(); } catch (_) {}
-        }
+        if (state.sending) { showToast('Cancel the transfer first'); return; }
+        var oldConn = state.conn;
         state.conn = null;
+        if (oldConn) { try { oldConn.close(); } catch (_) {} }
+        if (typeof onPeerGone === 'function') onPeerGone();
         hideBusyUnload();
-        setStatus(state.hostMode ? 'Ready — waiting for peer to connect' : 'Disconnected', 'waiting');
-        showPanel(state.hostMode ? panelSender : panelJoin);
+        if (state.hostMode) initHost(false);
+        else { setStatus('Disconnected', 'waiting'); showPanel(panelJoin); }
     });
 
     btnCancelTransfer.addEventListener('click', function () {
@@ -265,7 +264,7 @@
 
     // tab visibility: cheap way to keep the UI honest after a background tab
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) state.lastUiUpdate = 0;
+        if (!document.hidden) { state.lastUiUpdate = 0; updateCodeExpiry(); }
     });
 
     if (document.readyState === 'loading') {
