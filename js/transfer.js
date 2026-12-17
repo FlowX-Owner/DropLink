@@ -45,7 +45,21 @@
             if (state.sendAbort || !isConnected()) return Promise.resolve('stopped');
             var file = state.queue.shift();
             if (!file) return Promise.resolve('done');
-            return sendFile(file).then(function (res) {
+            var offerId = uid();
+            resetTransferUi(file, 'Waiting for the other device to accept...', state.queueDone + 1, state.queueTotal);
+            showTransferWait('Waiting for the other device to accept this file…');
+            return requestFileApproval(file, offerId).then(function (approval) {
+                hideTransferWait();
+                if (!approval.accepted) {
+                    state.queue = [];
+                    if (!state.sendAbort) {
+                        showError(approval.reason || 'The other device declined the file.');
+                        showPanel(panelConnectedSafe());
+                    }
+                    return null;
+                }
+                return sendFile(file, offerId);
+            }).then(function (res) {
                 state.lastSendResult = res;
                 if (!res || !res.ok) return 'stopped';
                 if (!res.delivered) {
@@ -220,6 +234,7 @@
     }
 
     function cancelPendingHandshakes() {
+        cancelFileApprovals(true);
         if (state.awaitReady) {
             var r = state.awaitReady;
             state.awaitReady = null;
@@ -255,7 +270,7 @@
     /* Sending                                                                 */
     /* ---------------------------------------------------------------------- */
 
-    function sendFile(file) {
+    function sendFile(file, approvedId) {
         return new Promise(function (resolve, reject) {
             var conn = state.conn;
             var dc = conn && conn.dataChannel;
@@ -266,7 +281,7 @@
 
             state.queueDone++;
             state.lastFile = file;
-            var fileId = uid();
+            var fileId = approvedId || uid();
             state.currentFileId = fileId;
 
             var chunkSize = pickChunkSize(conn);
@@ -395,7 +410,10 @@
             var msg;
             try { msg = JSON.parse(data); } catch (_) { return; }
             if (!msg || !msg.t) return;
-            if (msg.t === 'meta') onMeta(msg);
+            if (msg.t === 'file-offer') onFileOffer(msg);
+            else if (msg.t === 'file-offer-response') onFileOfferResponse(msg);
+            else if (msg.t === 'file-offer-cancel') onFileOfferCancel(msg);
+            else if (msg.t === 'meta') onMeta(msg);
             else if (msg.t === 'ready') onReady(msg);
             else if (msg.t === 'done') onDone(msg);
             else if (msg.t === 'ack') onAck(msg);
@@ -443,6 +461,11 @@
 
     function onMeta(msg) {
         if (!msg.name || typeof msg.size !== 'number') return;
+        if (!consumeFileApproval(msg)) {
+            sendAckFail({ id: msg.id }, 'File was not accepted on this device');
+            showToast('File blocked: acceptance is required');
+            return;
+        }
 
         // A new file starting while one is in flight: drop the old one
         abortIncomingDisk();
