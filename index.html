@@ -260,14 +260,25 @@
         </main>
     </div>
 
+    <div id="file-offer-overlay" class="file-offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="file-offer-title" aria-describedby="file-offer-details">
+        <div class="file-offer-card">
+            <div class="file-offer-label">INCOMING FILE</div>
+            <h2 id="file-offer-title">Accept this file?</h2>
+            <p id="file-offer-details">The connected device wants to send you a file.</p>
+            <div id="file-offer-name" class="file-offer-name"></div>
+            <div id="file-offer-size" class="file-offer-size"></div>
+            <div class="file-offer-actions"><button id="file-offer-decline" type="button" class="btn-outline">Decline</button><button id="file-offer-accept" type="button" class="btn-primary">Accept file</button></div>
+        </div>
+    </div>
     <!-- Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
 
     <script src="js/core.js"></script>
     <script src="js/connection.js"></script>
     <script src="js/transfer.js"></script>
+    <script src="js/file-approval.js"></script>
     <script src="js/text-share.js"></script>
     <script src="js/app.js"></script>
     <script src="js/scanner.js"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b863215e944765',t:'MTc5NzUzNjI5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b863215e944765',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
